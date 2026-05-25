@@ -1,0 +1,1114 @@
+<!DOCTYPE html><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إختبار مراجعة الفاينال الشامل</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #2ecc71;
+            --bg-color: #f5f7fa;
+            --card-border: #e2e8f0;
+            --correct-color: #27ae60;
+            --wrong-color: #c0392b;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 10px;
+            color: #333;
+        }
+        .quiz-container {
+            max-width: 700px;
+            background: white;
+            margin: 20px auto;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            position: relative; /* لتثبيت مكان الكلمة بدقة */
+        }
+        
+        /* تصميم كلمة EL-MANAHRY فوق على الشمال */
+        .top-left-text {
+            position: absolute;
+            top: 20px;
+            left: 25px;
+            font-size: 16px; /* حجم خط ممتاز وواضح */
+            font-weight: 800; /* خط عريض جداً وبولد */
+            color: #007bff; /* لون أزرق مميز وجذاب */
+            letter-spacing: 1.5px; /* مسافة بسيطة بين الحروف تدي شكل براند احترافي */
+            font-family: 'Arial Black', sans-serif; /* نوع خط يعطي قوة للاسم */
+        }
+
+        h1 { text-align: center; color: var(--primary-color); font-size: 24px; margin-bottom: 5px; margin-top: 15px; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 25px; font-size: 14px; font-weight: bold; }
+        
+        .input-group { background: #eef2f5; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .input-group label { font-weight: bold; color: var(--primary-color); display: block; margin-bottom: 8px; }
+        input[type="text"] { width: 100%; padding: 10px; border: 2px solid #cbd5e1; border-radius: 6px; font-size: 15px; box-sizing: border-box; }
+        
+        /* شريط الإبحار العلوي والدرجات */
+        .navigation-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid var(--card-border);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .navigation-bar label { font-weight: bold; color: var(--primary-color); }
+        .navigation-bar select { padding: 8px 12px; border-radius: 6px; border: 2px solid #cbd5e1; font-size: 14px; font-weight: bold; cursor: pointer; }
+        .live-score { background: #3498db; color: white; padding: 5px 12px; border-radius: 6px; font-weight: bold; font-size: 14px; }
+
+        .chapter-badge {
+            background: #34495e;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        /* حاوية الأسئلة */
+        .question-wrapper { min-height: 250px; }
+        .question-card { display: none; }
+        .question-card.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-text { font-size: 17px; font-weight: 600; color: var(--primary-color); margin-bottom: 20px; line-height: 1.6; }
+        .options-list { list-style: none; padding: 0; margin: 0; }
+        .options-list li { margin-bottom: 12px; }
+        
+        /* تصميم خيارات الإجابة */
+        .options-list label { 
+            display: flex; 
+            align-items: center; 
+            padding: 12px 15px; 
+            border: 2px solid #edf2f7; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+            background: #fff; 
+            position: relative;
+        }
+        .options-list label:hover { background: #f7fafc; border-color: #cbd5e1; }
+        .options-list input[type="radio"] { margin-left: 12px; transform: scale(1.2); cursor: pointer; }
+        
+        /* كلاسات التصحيح الفوري بعد الاختيار */
+        .options-list label.correct-answer {
+            background-color: #e8f8f5 !important;
+            border-color: var(--correct-color) !important;
+            color: var(--correct-color) !important;
+            font-weight: bold;
+        }
+        .options-list label.correct-answer::after {
+            content: "✓ إجابة صحيحة";
+            position: absolute;
+            left: 15px;
+            font-size: 12px;
+            background: var(--correct-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .options-list label.wrong-answer {
+            background-color: #fce4d6 !important;
+            border-color: var(--wrong-color) !important;
+            color: var(--wrong-color) !important;
+            font-weight: bold;
+        }
+        .options-list label.wrong-answer::after {
+            content: "✗ إجابة خاطئة";
+            position: absolute;
+            left: 15px;
+            font-size: 12px;
+            background: var(--wrong-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        
+        /* قفل الخيارات بعد الإجابة لمنع التلاعب */
+        .options-list.locked label {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        /* أزرار التحكم السفلى */
+        .controls { display: flex; justify-content: space-between; margin-top: 30px; gap: 15px; }
+        .btn { padding: 12px 25px; font-size: 16px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; transition: background 0.2s; flex: 1; display: flex; align-items: center; justify-content: center; }
+        .btn-secondary { background-color: #94a3b8; color: white; }
+        .btn-secondary:hover { background-color: #64748b; }
+        .btn-primary { background-color: #3b82f6; color: white; }
+        .btn-primary:hover { background-color: #2563eb; }
+        .btn-submit { background-color: var(--accent-color); color: white; display: none; box-shadow: 0 4px 10px rgba(46, 204, 113, 0.2); }
+        .btn-submit:hover { background-color: #27ae60; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    
+    <div class="top-left-text">EL-MANAHRY</div>
+
+    <h1>📝 اختبار مراجعة الفاينال الشامل</h1>
+    <p class="subtitle">مقرر البرمجيات التعليمية - اختبار تفاعلي ذاتي</p>
+    
+    <form id="quizForm" action="https://formspree.io/f/mgoqldlq" method="POST">
+        
+        <div class="input-group" id="studentInfoGroup">
+            <label for="studentName">الرجاء إدخال اسمك ثلاثي لبدء الاختبار التفاعلي:</label>
+            <input type="text" id="studentName" name="اسم الطالب" required placeholder="اكتب اسمك هنا...">
+        </div>
+
+        <div class="navigation-bar">
+            <div>
+                <label for="questionNavigator">انتقال سريع للسؤال:</label>
+                <select id="questionNavigator" onchange="navigateToQuestion(this.value)">
+                    </select>
+            </div>
+            <div class="live-score" id="liveScoreDisplay">الدرجة الحالية: 0 من 160</div>
+            <div id="questionCounter" style="font-weight: bold; color: var(--primary-color);">السؤال: 1 / 80</div>
+        </div>
+
+        <input type="hidden" id="finalScore" name="الدرجة النهائية">
+
+        <div class="question-wrapper" id="questionsContainer">
+
+            <div class="question-card active" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 1: مجموعة من التعليمات والأوامر المرتبة بتسلسل منطقي، وتُكتب بلغة برمجة يفهمها الحاسوب لتنفيذ مهام محددة بدقة، يعبر هذا اصطلاحاً عن مفهوم:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q1" value="wrong" onclick="checkFeedback(this)"> أ) الوسائط المتعددة</label></li>
+                    <li><label><input type="radio" name="q1" value="correct" onclick="checkFeedback(this)"> ب) البرمجية</label></li>
+                    <li><label><input type="radio" name="q1" value="wrong" onclick="checkFeedback(this)"> ج) السيناريو التعليمي</label></li>
+                    <li><label><input type="radio" name="q1" value="wrong" onclick="checkFeedback(this)"> د) نظام التأليف</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 2: برنامج حاسوبي يتم تصميمه وإعداده وفق أسس تربوية وتعليمية محددة ويحتوي على وسائط تفاعلية لتسهيل عمليتي التعليم والتعلم هو:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q2" value="wrong" onclick="checkFeedback(this)"> أ) نظام التشغيل</label></li>
+                    <li><label><input type="radio" name="q2" value="wrong" onclick="checkFeedback(this)"> ب) لغة البرمجة</label></li>
+                    <li><label><input type="radio" name="q2" value="correct" onclick="checkFeedback(this)"> ج) البرمجية التعليمية</label></li>
+                    <li><label><input type="radio" name="q2" value="wrong" onclick="checkFeedback(this)"> د) قاعدة البيانات الرقمية</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 3: تميزت المرحلة الأولى من تطور البرمجيات التعليمية عبر العصور الرقمية بأنها مرحلة:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q3" value="wrong" onclick="checkFeedback(this)"> أ) تفاعلية وتشعبية</label></li>
+                    <li><label><input type="radio" name="q3" value="wrong" onclick="checkFeedback(this)"> ب) ذكية وشبكية</label></li>
+                    <li><label><input type="radio" name="q3" value="wrong" onclick="checkFeedback(this)"> ج) واقع افتراضي معزز</label></li>
+                    <li><label><input type="radio" name="q3" value="correct" onclick="checkFeedback(this)"> د) خطية وصارمة</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 4: انحصرت برمجيات المرحلة الأولى لتطور البرمجيات التعليمية في نمطين رئيسيين هما:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q4" value="correct" onclick="checkFeedback(this)"> أ) التدريب والممارسة والتدريس الخصوصي</label></li>
+                    <li><label><input type="radio" name="q4" value="wrong" onclick="checkFeedback(this)"> ب) المحاكاة والألعاب التعليمية</label></li>
+                    <li><label><input type="radio" name="q4" value="wrong" onclick="checkFeedback(this)"> ج) حل المشكلات والنظم الخبيرة</label></li>
+                    <li><label><input type="radio" name="q4" value="wrong" onclick="checkFeedback(this)"> د) معالجة اللغات الطبيعية والروبوتات</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 5: ارتبطت المرحلة الثانية من تطور البرمجيات التعليمية بظهور:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q5" value="wrong" onclick="checkFeedback(this)"> أ) لغات البرمجة الخطيّة فقط</label></li>
+                    <li><label><input type="radio" name="q5" value="wrong" onclick="checkFeedback(this)"> ب) الحواسب المركزية العملاقة</label></li>
+                    <li><label><input type="radio" name="q5" value="correct" onclick="checkFeedback(this)"> ج) تقنيات الوسائط المتعددة والروابط التشعبية</label></li>
+                    <li><label><input type="radio" name="q5" value="wrong" onclick="checkFeedback(this)"> د) الذكاء الاصطناعي والنظم الخبيرة</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 6: الأنماط البرمجية التي برزت بشكل أساسي خلال المرحلة الثانية التفاعلية والتشعبية هي:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q6" value="correct" onclick="checkFeedback(this)"> أ) المحاكاة والألعاب التعليمية</label></li>
+                    <li><label><input type="radio" name="q6" value="wrong" onclick="checkFeedback(this)"> ب) التدريس الخصوصي والتدريب والممارسة</label></li>
+                    <li><label><input type="radio" name="q6" value="wrong" onclick="checkFeedback(this)"> ج) النظم الخبيرة والشبكات الذكية</label></li>
+                    <li><label><input type="radio" name="q6" value="wrong" onclick="checkFeedback(this)"> د) الشرح والإلقاء الخطي</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 7: توظيف الذكاء الاصطناعي والنظم الخبيرة وقدرة البرنامج على التكيف التام مع قدرات المتعلم يمثل:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q7" value="wrong" onclick="checkFeedback(this)"> أ) المرحلة الأولى لتطور البرمجيات</label></li>
+                    <li><label><input type="radio" name="q7" value="wrong" onclick="checkFeedback(this)"> ب) المرحلة الثانية لتطور البرمجيات</label></li>
+                    <li><label><input type="radio" name="q7" value="wrong" onclick="checkFeedback(this)"> ج) المرحلة التقليدية ما قبل الرقمية</label></li>
+                    <li><label><input type="radio" name="q7" value="correct" onclick="checkFeedback(this)"> د) المرحلة الثالثة لتطور البرمجيات</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 8: قدرة البرمجية التعليمية على الاستجابة النشطة لأفعال المتعلم وخلق حوار متبادل مع المستخدم تعني خاصية:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q8" value="wrong" onclick="checkFeedback(this)"> أ) الفردية</label></li>
+                    <li><label><input type="radio" name="q8" value="wrong" onclick="checkFeedback(this)"> ب) التكامل</label></li>
+                    <li><label><input type="radio" name="q8" value="correct" onclick="checkFeedback(this)"> ج) التفاعلية</label></li>
+                    <li><label><input type="radio" name="q8" value="wrong" onclick="checkFeedback(this)"> د) الخطو الذاتي</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 9: تتيح البرمجية التعليمية لكل طالب التعلم والتقدم في المحتوى وفقاً لسرعته وقدراته الخاصة وخبراته السابقة، وتسمى هذه خاصية:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q9" value="correct" onclick="checkFeedback(this)"> أ) الفردية أو مراعاة الخطو الذاتي</label></li>
+                    <li><label><input type="radio" name="q9" value="wrong" onclick="checkFeedback(this)"> ب) التنوع</label></li>
+                    <li><label><input type="radio" name="q9" value="wrong" onclick="checkFeedback(this)"> ج) التكامل والترابط</label></li>
+                    <li><label><input type="radio" name="q9" value="wrong" onclick="checkFeedback(this)"> د) المعالجة الخطية</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 10: دمج الكلمات والصور والرسومات والأصوات والمؤثرات لتهيئة بيئة مشوقة يمثل خاصية:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q10" value="wrong" onclick="checkFeedback(this)"> أ) الخطية الصارمة</label></li>
+                    <li><label><input type="radio" name="q10" value="correct" onclick="checkFeedback(this)"> ب) التنوع وتعدد الوسائط</label></li>
+                    <li><label><input type="radio" name="q10" value="wrong" onclick="checkFeedback(this)"> ج) التفرع العشوائي</label></li>
+                    <li><label><input type="radio" name="q10" value="wrong" onclick="checkFeedback(this)"> د) التحكم الإجرائي</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 11: ترابط مكونات البرمجية التعليمية من أهداف ومحتوى وأنشطة وتقويم في نسيج واحد يعبر عن خاصية:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q11" value="wrong" onclick="checkFeedback(this)"> أ) التفاعلية</label></li>
+                    <li><label><input type="radio" name="q11" value="wrong" onclick="checkFeedback(this)"> ب) الفردية</label></li>
+                    <li><label><input type="radio" name="q11" value="wrong" onclick="checkFeedback(this)"> ج) التشعب</label></li>
+                    <li><label><input type="radio" name="q11" value="correct" onclick="checkFeedback(this)"> د) التكامل</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 12: أي مما يلي يعد من المميزات التربوية للبرمجيات التعليمية؟</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q12" value="wrong" onclick="checkFeedback(this)"> أ) إجبار الطلاب على مسار تعليمي موحد دائماً</label></li>
+                    <li><label><input type="radio" name="q12" value="wrong" onclick="checkFeedback(this)"> ب) إلغاء دور المعلم بشكل كامل في المنظومة</label></li>
+                    <li><label><input type="radio" name="q12" value="correct" onclick="checkFeedback(this)"> ج) توفير الوقت والجهد المبذول في فهم المادة العلمية</label></li>
+                    <li><label><input type="radio" name="q12" value="wrong" onclick="checkFeedback(this)"> د) التركيز على حاسة السمع فقط دون بقية الحواس</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 13: تعمل البرمجيات التعليمية على تقديم تقويم مستمر لاستجابات الطلاب يعقبه مباشرة تقديم:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q13" value="correct" onclick="checkFeedback(this)"> أ) تغذية راجعة فورية وتعزيز</label></li>
+                    <li><label><input type="radio" name="q13" value="wrong" onclick="checkFeedback(this)"> ب) مادة علمية معقدة</label></li>
+                    <li><label><input type="radio" name="q13" value="wrong" onclick="checkFeedback(this)"> ج) عقاب بدني</label></li>
+                    <li><label><input type="radio" name="q13" value="wrong" onclick="checkFeedback(this)"> د) إنهاء البرنامج إجبارياً</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 14: طبيعة العلاقة التي تربط البرمجيات التعليمية بمجال تكنولوجيا التعليم هي علاقة:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q14" value="wrong" onclick="checkFeedback(this)"> أ) تضاد وانفصال</label></li>
+                    <li><label><input type="radio" name="q14" value="wrong" onclick="checkFeedback(this)"> ب) الكل بالجزء</label></li>
+                    <li><label><input type="radio" name="q14" value="correct" onclick="checkFeedback(this)"> ج) الجزء بالكل</label></li>
+                    <li><label><input type="radio" name="q14" value="wrong" onclick="checkFeedback(this)"> د) تطابق كامل في التعريف</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 15: المظلة الشاملة والمنظومة الأكبر التي تُعنى بتوظيف النظريات والوسائط والأجهزة والبرمجيات لتحسين التعليم هي:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q15" value="correct" onclick="checkFeedback(this)"> أ) تكنولوجيا التعليم</label></li>
+                    <li><label><input type="radio" name="q15" value="wrong" onclick="checkFeedback(this)"> ب) البرمجية التعليمية</label></li>
+                    <li><label><input type="radio" name="q15" value="wrong" onclick="checkFeedback(this)"> ج) لغة البرمجة دارت</label></li>
+                    <li><label><input type="radio" name="q15" value="wrong" onclick="checkFeedback(this)"> د) نظام التأليف الاسترجاعي</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 16: ميزة تتيح للمتعلم إشراك أكبر عدد ممكن من حواسه في عملية التعلم الرقمي تعتمد على:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q16" value="wrong" onclick="checkFeedback(this)"> أ) النصوص المجردة</label></li>
+                    <li><label><input type="radio" name="q16" value="wrong" onclick="checkFeedback(this)"> b) تسجيلات صوتية فقط</label></li>
+                    <li><label><input type="radio" name="q16" value="wrong" onclick="checkFeedback(this)"> ج) صور ثابتة صامتة</label></li>
+                    <li><label><input type="radio" name="q16" value="correct" onclick="checkFeedback(this)"> د) تعدد الوسائط والمؤثرات</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 17: تكمن أهمية البرمجيات التعليمية في قدرتها على تنمية:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q17" value="wrong" onclick="checkFeedback(this)"> أ) الحفظ الآلي دون فهم</label></li>
+                    <li><label><input type="radio" name="q17" value="correct" onclick="checkFeedback(this)"> ب) المعارف والمهارات والاتجاهات</label></li>
+                    <li><label><input type="radio" name="q17" value="wrong" onclick="checkFeedback(this)"> ج) السلوك العشوائي غير الموجه</label></li>
+                    <li><label><input type="radio" name="q17" value="wrong" onclick="checkFeedback(this)"> د) الاعتمادية الكاملة على التلقين</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 18: تترجم البرمجيات التعليمية المبادئ التربوية والنظرية التكنولوجية إلى:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q18" value="wrong" onclick="checkFeedback(this)"> أ) أوراق بحثية تقليدية</label></li>
+                    <li><label><input type="radio" name="q18" value="wrong" onclick="checkFeedback(this)"> ب) آلات ميكانيكية بحتة</label></li>
+                    <li><label><input type="radio" name="q18" value="correct" onclick="checkFeedback(this)"> ج) تطبيقات عملية رقمية ملموسة</label></li>
+                    <li><label><input type="radio" name="q18" value="wrong" onclick="checkFeedback(this)"> د) مناهج خطية صامتة</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 19: من خصائص البرمجيات التعليمية التي تجعل الأنشطة شيقة وتجذب انتباه الطلبة:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q19" value="correct" onclick="checkFeedback(this)"> أ) دمج المؤثرات السمعية والبصرية والتفاعلية</label></li>
+                    <li><label><input type="radio" name="q19" value="wrong" onclick="checkFeedback(this)"> ب) خلوها من الصور والرسومات</label></li>
+                    <li><label><input type="radio" name="q19" value="wrong" onclick="checkFeedback(this)"> ج) الاعتماد على النصوص الطويلة جداً</label></li>
+                    <li><label><input type="radio" name="q19" value="wrong" onclick="checkFeedback(this)"> د) فرض وتوحيد زمن الاستجابة لجميع الطلاب</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الأول: مدخل إلى البرمجيات التعليمية">
+                <p class="question-text">السؤال 20: يقصد بالخطو الذاتي في البرمجيات التعليمية أن:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q20" value="wrong" onclick="checkFeedback(this)"> أ) البرنامج يحدد وقتاً موحداً لجميع الطلاب لإنهاء الدرس</label></li>
+                    <li><label><input type="radio" name="q20" value="wrong" onclick="checkFeedback(this)"> ب) المعلم يتحكم في شاشة الطالب عن بعد بكل خطوة</label></li>
+                    <li><label><input type="radio" name="q20" value="correct" onclick="checkFeedback(this)"> ج) المتعلم يتحرك في البرنامج حسب سرعته وقدراته الخاصة</label></li>
+                    <li><label><input type="radio" name="q20" value="wrong" onclick="checkFeedback(this)"> د) البرنامج يتوقف تلقائياً بعد مرور خمس دقائق</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 21: النمط البرمجي الذي يسمى أيضاً ببرمجيات التعليم الشامل أو الشرح والإلقاء أو البرمجيات المعلمة هو:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q21" value="wrong" onclick="checkFeedback(this)"> أ) التدريب والممارسة</label></li>
+                    <li><label><input type="radio" name="q21" value="wrong" onclick="checkFeedback(this)"> ب) حل المشكلات</label></li>
+                    <li><label><input type="radio" name="q21" value="correct" onclick="checkFeedback(this)"> ج) التدريس الخصوصي (Tutorials)</label></li>
+                    <li><label><input type="radio" name="q21" value="wrong" onclick="checkFeedback(this)"> د) المحاكاة</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 22: في نمط التدريس الخصوصي، يقوم الحاسوب بـ:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q22" value="wrong" onclick="checkFeedback(this)"> أ) عرض تمارين متكررة فقط لمهارة سابقة</label></li>
+                    <li><label><input type="radio" name="q22" value="correct" onclick="checkFeedback(this)"> ب) عرض مادة تعليمية جديدة كلياً مع أمثلة وتقويم</label></li>
+                    <li><label><input type="radio" name="q22" value="wrong" onclick="checkFeedback(this)"> ج) وضع المتعلم أمام مأزق أو مشكلة معقدة مباشرة</label></li>
+                    <li><label><input type="radio" name="q22" value="wrong" onclick="checkFeedback(this)"> د) محاكاة ظاهرة خطيرة في المختبر</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 23: النمط البرمجي الذي يفترض أن المتعلم قد درس وتعلم المفهوم مسبقاً في الصف أو من مصدر آخر هو:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q23" value="correct" onclick="checkFeedback(this)"> أ) التدريب والممارسة (Drill & Practice)</label></li>
+                    <li><label><input type="radio" name="q23" value="wrong" onclick="checkFeedback(this)"> ب) التدريس الخصوصي</label></li>
+                    <li><label><input type="radio" name="q23" value="wrong" onclick="checkFeedback(this)"> ج) الذكاء الاصطناعي</label></li>
+                    <li><label><input type="radio" name="q23" value="wrong" onclick="checkFeedback(this)"> د) النمط الذكي</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 24: الهدف الأساسي لبرمجيات نمط التدريب والممارسة هو:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q24" value="wrong" onclick="checkFeedback(this)"> أ) تقديم وشرح مفاهيم جديدة لأول مرة</label></li>
+                    <li><label><input type="radio" name="q24" value="wrong" onclick="checkFeedback(this)"> ب) توفير بيئة بديلة لظواهر خطيرة</label></li>
+                    <li><label><input type="radio" name="q24" value="wrong" onclick="checkFeedback(this)"> ج) بناء نظم خبيرة معقدة</label></li>
+                    <li><label><input type="radio" name="q24" value="correct" onclick="checkFeedback(this)"> د) تنمية المهارة والوصول للبراعة والطلاقة عبر التكرار</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 25: نمط يعتمد على ممارسة المتعلم للعبة تربوية مشوقة يكتسب من خلالها المفاهيم والمهارات والمواقف المستهدفة هو نمط:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q25" value="wrong" onclick="checkFeedback(this)"> أ) حل المشكلات</label></li>
+                    <li><label><input type="radio" name="q25" value="correct" onclick="checkFeedback(this)"> ب) الألعاب التعليمية</label></li>
+                    <li><label><input type="radio" name="q25" value="wrong" onclick="checkFeedback(this)"> ج) التدريس الخصوصي</label></li>
+                    <li><label><input type="radio" name="q25" value="wrong" onclick="checkFeedback(this)"> د) المحاكاة الخطية</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 26: يقوم نمط الألعاب التعليمية بشكل أساسي على مبدأ:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q26" value="correct" onclick="checkFeedback(this)"> أ) المنافسة والتحدي والخيال لجذب الانتباه</label></li>
+                    <li><label><input type="radio" name="q26" value="wrong" onclick="checkFeedback(this)"> ب) التلقين المباشر وحفظ النصوص</label></li>
+                    <li><label><input type="radio" name="q26" value="wrong" onclick="checkFeedback(this)"> ج) العرض الخطي الصارم دون تفاعل</label></li>
+                    <li><label><input type="radio" name="q26" value="wrong" onclick="checkFeedback(this)"> د) تقديم حلول جاهزة للمشاكل</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 27: البرمجيات التي تضع المتعلم أمام معضلة أو مسألة تتطلب مهارات تفكير متقدمة كالتحليل والتركيب للوصول للحل هي برمجيات:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q27" value="wrong" onclick="checkFeedback(this)"> أ) التدريب والممارسة</label></li>
+                    <li><label><input type="radio" name="q27" value="wrong" onclick="checkFeedback(this)"> ب) الشرح والإلقاء</label></li>
+                    <li><label><input type="radio" name="q27" value="wrong" onclick="checkFeedback(this)"> ج) المحاكاة البسيطة</label></li>
+                    <li><label><input type="radio" name="q27" value="correct" onclick="checkFeedback(this)"> د) حل المشكلات</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 28: لا تقدم برمجيات حل المشكلات مفاهيم جديدة بل تدفع المتعلم إلى:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q28" value="wrong" onclick="checkFeedback(this)"> أ) حفظ خطوات الحل غيباً</label></li>
+                    <li><label><input type="radio" name="q28" value="wrong" onclick="checkFeedback(this)"> ب) تخطي الدرس دون تقويم</label></li>
+                    <li><label><input type="radio" name="q28" value="correct" onclick="checkFeedback(this)"> ج) تطبيق خبراته ومعارفه السابقة للوصول للحل</label></li>
+                    <li><label><input type="radio" name="q28" value="wrong" onclick="checkFeedback(this)"> د) الاستعانة بالمعلم الخصوصي فوراً</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 29: تكرار أو تمثيل لظواهر ومواقف من الواقع الفعلي يصعب التعامل معها مباشرة لخطورتها أو تكلفتها أو ندرتها يمثل نمط:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q29" value="correct" onclick="checkFeedback(this)"> أ) المحاكاة (Simulation)</label></li>
+                    <li><label><input type="radio" name="q29" value="wrong" onclick="checkFeedback(this)"> ب) الألعاب التعليمية</label></li>
+                    <li><label><input type="radio" name="q29" value="wrong" onclick="checkFeedback(this)"> ج) التدريس الخصوصي</label></li>
+                    <li><label><input type="radio" name="q29" value="wrong" onclick="checkFeedback(this)"> د) التدريب والممارسة</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 30: تتيح برمجيات المحاكاة للمتعلم بيئة تجريبية تمتاز بأنها:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q30" value="wrong" onclick="checkFeedback(this)"> أ) خطيرة ومكلفة للغاية</label></li>
+                    <li><label><input type="radio" name="q30" value="wrong" onclick="checkFeedback(this)"> ب) خالية تماماً من التدريبات والتقويم</label></li>
+                    <li><label><input type="radio" name="q30" value="correct" onclick="checkFeedback(this)"> ج) آمنة وتسمح بالتحكم في المتغيرات ورؤية النتائج فوراً</label></li>
+                    <li><label><input type="radio" name="q30" value="wrong" onclick="checkFeedback(this)"> د) تعتمد على الشرح والتلقين النصي فقط</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 31: البرمجيات المتقدمة التي تعتمد على النظم الخبيرة، ومعالجة اللغات الطبيعية، وإدراك الكلام، تتبع نمط:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q31" value="wrong" onclick="checkFeedback(this)"> أ) المحاكاة التقليدية</label></li>
+                    <li><label><input type="radio" name="q31" value="correct" onclick="checkFeedback(this)"> ب) الذكاء الاصطناعي</label></li>
+                    <li><label><input type="radio" name="q31" value="wrong" onclick="checkFeedback(this)"> ج) الألعاب التعليمية الخطية</label></li>
+                    <li><label><input type="radio" name="q31" value="wrong" onclick="checkFeedback(this)"> د) التدريب والممارسة</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 32: أي مما يلي يعد من العوامل المحددة التي يتم على ضوئها اختيار نمط البرمجية التعليمية؟</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q32" value="wrong" onclick="checkFeedback(this)"> أ) نوع الحواسب المتوفرة في السوق فقط</label></li>
+                    <li><label><input type="radio" name="q32" value="correct" onclick="checkFeedback(this)"> ب) طبيعة المادة العلمية ومحتواها، والفئة المستهدفة، والأهداف</label></li>
+                    <li><label><input type="radio" name="q32" value="wrong" onclick="checkFeedback(this)"> ج) رغبة المبرمج الشخصية في نوع التصميم</label></li>
+                    <li><label><input type="radio" name="q32" value="wrong" onclick="checkFeedback(this)"> د) الألوان المستخدمة في واجهة المستخدم</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 33: يمر دور المعلم في محور (استخدام البرمجيات التعليمية) بثلاث مراحل مرتبة هي:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q33" value="correct" onclick="checkFeedback(this)"> أ) ما قبل الاستخدام، وأثناء الاستخدام، وما بعد الاستخدام</label></li>
+                    <li><label><input type="radio" name="q33" value="wrong" onclick="checkFeedback(this)"> ب) الإنتاج، والبرمجة، والتسويق</label></li>
+                    <li><label><input type="radio" name="q33" value="wrong" onclick="checkFeedback(this)"> ج) التحليل، والتصميم، والتطوير</label></li>
+                    <li><label><input type="radio" name="q33" value="wrong" onclick="checkFeedback(this)"> د) التقييم، والتأليف، والسيناريو</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 34: يتجلى دور المعلم في مرحلة (أثناء الاستخدام) للبرمجية التعليمية في:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q34" value="wrong" onclick="checkFeedback(this)"> أ) الفحص الدقيق والتقييم القبلي للبرمجية</label></li>
+                    <li><label><input type="radio" name="q34" value="wrong" onclick="checkFeedback(this)"> ب) كتابة الأكواد البرمجية على الحاسوب</label></li>
+                    <li><label><input type="radio" name="q34" value="wrong" onclick="checkFeedback(this)"> ج) قياس مدى تحقق الأهداف بعد انتهاء الدرس</label></li>
+                    <li><label><input type="radio" name="q34" value="correct" onclick="checkFeedback(this)"> د) توجيه الطلاب وتيسير التفاعل وتقديم الدعم الفردي</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 35: عندما يشارك المعلم في مرحلة (تأليف وتصميم البرمجيات التعليمية) فإن دوره الأساسي يكون:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q35" value="wrong" onclick="checkFeedback(this)"> أ) مبرمج حاسوب ومصمم جرافيك</label></li>
+                    <li><label><input type="radio" name="q35" value="wrong" onclick="checkFeedback(this)"> ب) فني صيانة لأجهزة الحاسوب</label></li>
+                    <li><label><input type="radio" name="q35" value="correct" onclick="checkFeedback(this)"> ج) خبير مادة علمية (SME) يحدد السيناريو والمحتوى التربوي</label></li>
+                    <li><label><input type="radio" name="q35" value="wrong" onclick="checkFeedback(this)"> د) مستخدم سلبي للبرنامج بعد إنتاجه</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 36: العالم الذي يعد من أشهر رواد النظرية السلوكية المرتبطة بتصميم البرمجيات التعليمية هو:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q36" value="wrong" onclick="checkFeedback(this)"> أ) برونر</label></li>
+                    <li><label><input type="radio" name="q36" value="wrong" onclick="checkFeedback(this)"> ب) ريتشارد ماير</label></li>
+                    <li><label><input type="radio" name="q36" value="wrong" onclick="checkFeedback(this)"> ج) أحمد ميكاوي</label></li>
+                    <li><label><input type="radio" name="q36" value="correct" onclick="checkFeedback(this)"> د) سكنر</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 37: تقوم النظرية السلوكية في تصميم البرمجيات على مبدأ تقديم المعلومات على شكل:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q37" value="correct" onclick="checkFeedback(this)"> أ) أجزاء صغيرة مجزأة تعتمد على المثير والاستجابة والتعزيز</label></li>
+                    <li><label><input type="radio" name="q37" value="wrong" onclick="checkFeedback(this)"> ب) كتلة واحدة ضخمة ومستمرة</label></li>
+                    <li><label><input type="radio" name="q37" value="wrong" onclick="checkFeedback(this)"> ج) مشكلات معقدة تترك للمتعلم دون توجيه أو مكافأة</label></li>
+                    <li><label><input type="radio" name="q37" value="wrong" onclick="checkFeedback(this)"> د) ألعاب خيالية حرة لا تحتوي على تقويم</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 38: من أمثلة البرمجيات التعليمية القائمة على مبادئ النظرية السلوكية بشكل مباشر برمجيات:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q38" value="wrong" onclick="checkFeedback(this)"> أ) حل المشكلات</label></li>
+                    <li><label><input type="radio" name="q38" value="wrong" onclick="checkFeedback(this)"> ب) الألعاب التعليمية المفتوحة</label></li>
+                    <li><label><input type="radio" name="q38" value="correct" onclick="checkFeedback(this)"> ج) التدريب والممارسة</label></li>
+                    <li><label><input type="radio" name="q38" value="wrong" onclick="checkFeedback(this)"> د) المحاكاة الاستكشافية</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 39: النظرية المستمدة من مفهوم البناء العقلي وترى أن المتعلم يبني معرفته بنفسه بنشاط من خلال التفاعل وحل المشكلات هي:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q39" value="correct" onclick="checkFeedback(this)"> أ) النظرية البنائية</label></li>
+                    <li><label><input type="radio" name="q39" value="wrong" onclick="checkFeedback(this)"> ب) النظرية السلوكية</label></li>
+                    <li><label><input type="radio" name="q39" value="wrong" onclick="checkFeedback(this)"> ج) النظرية الإشراطية</label></li>
+                    <li><label><input type="radio" name="q39" value="wrong" onclick="checkFeedback(this)"> د) النظرية الخطية</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثاني: أنماط البرمجيات التعليمية ونظريات التعلم">
+                <p class="question-text">السؤال 40: من أشهر رواد النظرية البنائية العالم (برونر)، وتعد البرمجيات التعليمية القائمة عليها هي برمجيات:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q40" value="wrong" onclick="checkFeedback(this)"> أ) التدريس الخصوصي والتدريب والممارسة</label></li>
+                    <li><label><input type="radio" name="q40" value="wrong" onclick="checkFeedback(this)"> ب) التلقين المباشر والشرح الخطي</label></li>
+                    <li><label><input type="radio" name="q40" value="correct" onclick="checkFeedback(this)"> ج) الألعاب التعليمية وبرمجيات حل المشكلات</label></li>
+                    <li><label><input type="radio" name="q40" value="wrong" onclick="checkFeedback(this)"> د) النظم الإشراطية البسيطة</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 41: مجموعة الخطوات والإجراءات المنهجية المنظمة لتحديد المواصفات التعليمية الكاملة للمنظومة ويتم صياغتها على الورق هي:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q41" value="correct" onclick="checkFeedback(this)"> أ) التصميم التعليمي</label></li>
+                    <li><label><input type="radio" name="q41" value="wrong" onclick="checkFeedback(this)"> ب) لغات البرمجة</label></li>
+                    <li><label><input type="radio" name="q41" value="wrong" onclick="checkFeedback(this)"> ج) التأليف الرقمي</label></li>
+                    <li><label><input type="radio" name="q41" value="wrong" onclick="checkFeedback(this)"> د) المعالجة الفنية للشاشة</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 42: يُشبه عمل المصمم التعليمي في وضع المخططات التربوية على الورق بناءً على نظريات التعلم بعمل:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q42" value="wrong" onclick="checkFeedback(this)"> أ) فني الصيانة</label></li>
+                    <li><label><input type="radio" name="q42" value="wrong" onclick="checkFeedback(this)"> ب) مبرمج الأكواد البسيطة</label></li>
+                    <li><label><input type="radio" name="q42" value="wrong" onclick="checkFeedback(this)"> ج) المصور الفوتوغرافي</label></li>
+                    <li><label><input type="radio" name="q42" value="correct" onclick="checkFeedback(this)"> د) المهندس الذي يخطط بناءً على قوانين الفيزياء</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 43: تكمن أهمية التصميم التعليمي للبرمجيات في أنه يمثل حلقة الوصل والربط بين:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q43" value="correct" onclick="checkFeedback(this)"> أ) الأفكار والنظريات التربوية والمجال العملي التطبيقي</label></li>
+                    <li><label><input type="radio" name="q43" value="wrong" onclick="checkFeedback(this)"> ب) الأجهزة والشاشات المادية فقط</label></li>
+                    <li><label><input type="radio" name="q43" value="wrong" onclick="checkFeedback(this)"> ج) لغة البرمجة ونظام التشغيل للحاسوب</label></li>
+                    <li><label><input type="radio" name="q43" value="wrong" onclick="checkFeedback(this)"> د) المعلم ووزارة التربية والتعليم</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 44: النظرية المعرفية للوسائط المتعددة التي وضعت مبادئ لحماية الذاكرة العاملة من الحمل المعرفي الزائد هي للعالم:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q44" value="wrong" onclick="checkFeedback(this)"> أ) سكنر</label></li>
+                    <li><label><input type="radio" name="q44" value="wrong" onclick="checkFeedback(this)"> ب) برونر</label></li>
+                    <li><label><input type="radio" name="q44" value="correct" onclick="checkFeedback(this)"> ج) ريتشارد ماير</label></li>
+                    <li><label><input type="radio" name="q44" value="wrong" onclick="checkFeedback(this)"> د) مستشاري القسم</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 45: ينص مبدأ (الوسائط المتعددة) على أن الأفراد يتعلمون بعمق أكبر من:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q45" value="wrong" onclick="checkFeedback(this)"> أ) النصوص المكتوبة والكلمات وحدها</label></li>
+                    <li><label><input type="radio" name="q45" value="correct" onclick="checkFeedback(this)"> ب) الكلمات والصور ذات الصلة معاً أفضل من الكلمات وحدها</label></li>
+                    <li><label><input type="radio" name="q45" value="wrong" onclick="checkFeedback(this)"> ج) الصور التزيينية التي لا علاقة لها بالمحتوى</label></li>
+                    <li><label><input type="radio" name="q45" value="wrong" onclick="checkFeedback(this)"> د) الأصوات والمؤثرات الصاخبة جداً</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 46: المبدأ الذي يشترط حذف واستبعاد الكلمات والصور والأصوات الدخيلة أو غير الضرورية لعدم تشتيت المتعلم هو مبدأ:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q46" value="correct" onclick="checkFeedback(this)"> أ) التماسك (Coherence)</label></li>
+                    <li><label><input type="radio" name="q46" value="wrong" onclick="checkFeedback(this)"> ب) التكرار</label></li>
+                    <li><label><input type="radio" name="q46" value="wrong" onclick="checkFeedback(this)"> ج) التقسيم</label></li>
+                    <li><label><input type="radio" name="q46" value="wrong" onclick="checkFeedback(this)"> د) التواصل المكاني</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 47: عند إضافة مؤشرات تبرز تنظيم المادة الأساسية وتجذب الانتباه مثل الأسهم أو الدوائر أو التمييز اللوني، فإننا نطبق مبدأ:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q47" value="wrong" onclick="checkFeedback(this)"> أ) التكرار</label></li>
+                    <li><label><input type="radio" name="q47" value="wrong" onclick="checkFeedback(this)"> ب) التواصل الزمني</label></li>
+                    <li><label><input type="radio" name="q47" value="wrong" onclick="checkFeedback(this)"> ج) التماسك</label></li>
+                    <li><label><input type="radio" name="q47" value="correct" onclick="checkFeedback(this)"> د) الإشارة / الإبراز (Signaling)</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 48: يحذر مبدأ التكرار (Redundancy) في تصميم الوسائط المتعددة من عرض:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q48" value="wrong" onclick="checkFeedback(this)"> أ) الرسوم المتحركة مع تعليق صوتي متزامن</label></li>
+                    <li><label><input type="radio" name="q48" value="wrong" onclick="checkFeedback(this)"> ب) صور قريبة مكانياً من الكلمات الشارحة لها</label></li>
+                    <li><label><input type="radio" name="q48" value="correct" onclick="checkFeedback(this)"> ج) نص مكتوب كامل وقراءته صوتياً في وجود رسم متحرك معاً في نفس الوقت</label></li>
+                    <li><label><input type="radio" name="q48" value="wrong" onclick="checkFeedback(this)"> د) المحتوى على شكل مقاطع صغيرة موديولية</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 49: المبدأ الذي يوجب عرض الكلمات والصور الشارحة لها قريبة جداً من بعضها البعض جغرافياً على الشاشة هو مبدأ:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q49" value="wrong" onclick="checkFeedback(this)"> أ) التواصل الزمني</label></li>
+                    <li><label><input type="radio" name="q49" value="wrong" onclick="checkFeedback(this)"> ب) التقسيم</label></li>
+                    <li><label><input type="radio" name="q49" value="correct" onclick="checkFeedback(this)"> ج) التواصل المكاني / التجاور المكاني</label></li>
+                    <li><label><input type="radio" name="q49" value="wrong" onclick="checkFeedback(this)"> د) الإشارة</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 50: ينص مبدأ التواصل الزمني / التجاور الزمني على عرض الكلمات المنطوقة والصور المقابلة لها:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q50" value="correct" onclick="checkFeedback(this)"> أ) في نفس الوقت (تزامناً) لتتم معالجتهما معاً في الذاكرة العاملة</label></li>
+                    <li><label><input type="radio" name="q50" value="wrong" onclick="checkFeedback(this)"> ب) على التوالي (الصورة أولاً ثم الصوت لاحقاً)</label></li>
+                    <li><label><input type="radio" name="q50" value="wrong" onclick="checkFeedback(this)"> ج) في شاشات منفصلة تماماً عن بعضها البعض</label></li>
+                    <li><label><input type="radio" name="q50" value="wrong" onclick="checkFeedback(this)"> د) مع نص مكتوب كامل يطابق التعليق الصوتي</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 51: تقديم المحتوى في مقاطع صغيرة مجزأة (موديولات) يتم التحكم في تدفقها وفق الخطو الذاتي للمتعلم يعبر عن مبدأ:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q51" value="wrong" onclick="checkFeedback(this)"> أ) التكرار</label></li>
+                    <li><label><input type="radio" name="q51" value="wrong" onclick="checkFeedback(this)"> ب) التماسك</label></li>
+                    <li><label><input type="radio" name="q51" value="wrong" onclick="checkFeedback(this)"> ج) التواصل المكاني</label></li>
+                    <li><label><input type="radio" name="q51" value="correct" onclick="checkFeedback(this)"> د) التقسيم (Segmenting)</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 52: تتم مراعاة مبدأ التقسيم بداية من مرحلة تحليل المحتوى قبل بناء المقرر حيث تستخدم:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q52" value="wrong" onclick="checkFeedback(this)"> أ) الأكواد البرمجية المعقدة</label></li>
+                    <li><label><input type="radio" name="q52" value="wrong" onclick="checkFeedback(this)"> b) أزرار التحكم الثابتة</label></li>
+                    <li><label><input type="radio" name="q52" value="correct" onclick="checkFeedback(this)"> ج) خرائط المفاهيم وخريطة المنهج</label></li>
+                    <li><label><input type="radio" name="q52" value="wrong" onclick="checkFeedback(this)"> د) المؤثرات الصوتية الدخيلة</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 53: يمثل الحرف الأول (A) في اسم نموذج التصميم التعليمي العام (ADDIE) مرحلة:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q53" value="correct" onclick="checkFeedback(this)"> أ) التحليل (Analysis)</label></li>
+                    <li><label><input type="radio" name="q53" value="wrong" onclick="checkFeedback(this)"> ب) التصميم (Design)</label></li>
+                    <li><label><input type="radio" name="q53" value="wrong" onclick="checkFeedback(this)"> ج) التطوير (Development)</label></li>
+                    <li><label><input type="radio" name="q53" value="wrong" onclick="checkFeedback(this)"> د) التطبيق (Implementation)</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 54: المرحلة التي تشمل الترجمة الفعلية للمخططات والسيناريو وإنتاج الوسائط برمجياً وجرافيكياً على الحاسوب في نموذج ADDIE هي:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q54" value="wrong" onclick="checkFeedback(this)"> أ) التحليل</label></li>
+                    <li><label><input type="radio" name="q54" value="correct" onclick="checkFeedback(this)"> ب) التطوير / الإنتاج (Development)</label></li>
+                    <li><label><input type="radio" name="q54" value="wrong" onclick="checkFeedback(this)"> ج) التصميم</label></li>
+                    <li><label><input type="radio" name="q54" value="wrong" onclick="checkFeedback(this)"> د) التنفيذ</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 55: مرحلة (التنفيذ / التطبيق) في نموذج ADDIE تعني:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q55" value="wrong" onclick="checkFeedback(this)"> أ) كتابة السيناريو التعليمي على الورق</label></li>
+                    <li><label><input type="radio" name="q55" value="wrong" onclick="checkFeedback(this)"> ب) إجراء الفحص الفني الأخير وتعديل الأكواد</label></li>
+                    <li><label><input type="radio" name="q55" value="wrong" onclick="checkFeedback(this)"> ج) صياغة الأهداف السلوكية بدقة</label></li>
+                    <li><label><input type="radio" name="q55" value="correct" onclick="checkFeedback(this)"> د) إتاحة البرمجية للمتعلمين واستخدامها في مواقف تعليمية حقيقية</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 56: عملية مستمرة (تكوينية وختامية) تسير جنباً إلى جنب مع جميع مراحل نموذج ADDIE للتأكد من جودة البرمجية هي مرحلة:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q56" value="correct" onclick="checkFeedback(this)"> أ) التقويم (Evaluation)</label></li>
+                    <li><label><input type="radio" name="q56" value="wrong" onclick="checkFeedback(this)"> ب) التحليل</label></li>
+                    <li><label><input type="radio" name="q56" value="wrong" onclick="checkFeedback(this)"> ج) التصميم</label></li>
+                    <li><label><input type="radio" name="q56" value="wrong" onclick="checkFeedback(this)"> د) الإنتاج</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 57: الوثيقة المكتوبة على الورق والتي تمثل المخطط الإجرائي التفصيلي لكافة شاشات البرمجية التعليمية تسمى:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q57" value="wrong" onclick="checkFeedback(this)"> أ) نظام التأليف</label></li>
+                    <li><label><input type="radio" name="q57" value="wrong" onclick="checkFeedback(this)"> ب) خريطة المنهج</label></li>
+                    <li><label><input type="radio" name="q57" value="correct" onclick="checkFeedback(this)"> ج) السيناريو التعليمي (Instructional Script)</label></li>
+                    <li><label><input type="radio" name="q57" value="wrong" onclick="checkFeedback(this)"> د) دليل البرمجية المادي</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 58: يتضمن السيناريو التعليمي وصفاً دقيقاً لكل شاشة يشمل:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q58" value="wrong" onclick="checkFeedback(this)"> أ) تكلفة الأجهزة المستخدمة في السوق</label></li>
+                    <li><label><input type="radio" name="q58" value="correct" onclick="checkFeedback(this)"> ب) النصوص والصور والمؤثرات الصوتية والروابط وأشكال التفاعل</label></li>
+                    <li><label><input type="radio" name="q58" value="wrong" onclick="checkFeedback(this)"> ج) أسماء الطلاب وتواريخ ميلادهم</label></li>
+                    <li><label><input type="radio" name="q58" value="wrong" onclick="checkFeedback(this)"> د) لغة البرمجة التي كُتب بها نظام التشغيل</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 59: يعتبر السيناريو التعليمي بمثابة الدليل الموجه والمنفذ لكل من:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q59" value="correct" onclick="checkFeedback(this)"> أ) المبرمج والمصمم الجرافيكي أثناء مرحلة الإنتاج الفعلي</label></li>
+                    <li><label><input type="radio" name="q59" value="wrong" onclick="checkFeedback(this)"> ب) المعلم الخصوصي وطالب المدرسة فقط</label></li>
+                    <li><label><input type="radio" name="q59" value="wrong" onclick="checkFeedback(this)"> ج) مدير المدرسة وموجه المادة العلمية</label></li>
+                    <li><label><input type="radio" name="q59" value="wrong" onclick="checkFeedback(this)"> د) مهندس الصيانة الميكانيكية للحاسوب</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الثالث: التصميم التعليمي للبرمجيات التعليمية">
+                <p class="question-text">السؤال 60: حماية الذاكرة العاملة من الامتلاء السريع وضياع المعلومات يعد الهدف الأساسي من تطبيق مبادئ تصميم:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q60" value="wrong" onclick="checkFeedback(this)"> أ) لغات البرمجة الخطيّة</label></li>
+                    <li><label><input type="radio" name="q60" value="wrong" onclick="checkFeedback(this)"> ب) نُظم التشغيل للحواسب</label></li>
+                    <li><label><input type="radio" name="q60" value="correct" onclick="checkFeedback(this)"> د) الوسائط المتعددة لـ ريتشارد ماير</label></li>
+                    <li><label><input type="radio" name="q60" value="wrong" onclick="checkFeedback(this)"> ج) قواعد البيانات الكبيرة</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 61: كان إنتاج البرمجيات التعليمية قديماً عملية معقدة ومقتصرة على المتخصصين بسبب متطلبات الإلمام الواسع بـ:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q61" value="wrong" onclick="checkFeedback(this)"> أ) معايير تصميم الشاشة</label></li>
+                    <li><label><input type="radio" name="q61" value="wrong" onclick="checkFeedback(this)"> ب) النظريات البنائية الحديثة</label></li>
+                    <li><label><input type="radio" name="q61" value="wrong" onclick="checkFeedback(this)"> ج) برامج المونتاج البسيطة</label></li>
+                    <li><label><input type="radio" name="q61" value="correct" onclick="checkFeedback(this)"> د) لغات البرمجة المختلفة وكتابة الأكواد</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 62: أصبحت عملية إنتاج البرمجيات حديثاً في غاية السهولة نتيجة لظهور ما يعرف بـ:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q62" value="correct" onclick="checkFeedback(this)"> أ) نظم التأليف (Authoring Software Systems)</label></li>
+                    <li><label><input type="radio" name="q62" value="wrong" onclick="checkFeedback(this)"> ب) الحواسب العملاقة</label></li>
+                    <li><label><input type="radio" name="q62" value="wrong" onclick="checkFeedback(this)"> ج) اللوحات التعليمية التقليدية</label></li>
+                    <li><label><input type="radio" name="q62" value="wrong" onclick="checkFeedback(this)"> د) لغات البرمجة المعقدة</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 63: تمتاز نظم التأليف الحديثة بأنها صممت لمساعدة المعلمين على إنتاج برمجيات جيدة دون الحاجة إلى:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q63" value="wrong" onclick="checkFeedback(this)"> أ) صياغة أهداف تعليمية</label></li>
+                    <li><label><input type="radio" name="q63" value="wrong" onclick="checkFeedback(this)"> ب) تحديد فئة مستهدفة من الطلاب</label></li>
+                    <li><label><input type="radio" name="q63" value="correct" onclick="checkFeedback(this)"> ج) أي خبرة سابقة في البرمجة أو كتابة الأكواد</label></li>
+                    <li><label><input type="radio" name="q63" value="wrong" onclick="checkFeedback(this)"> د) وضع تقويم أو أسئلة تفاعلية</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 64: من أقوى البرامج لإنتاج البرمجيات التفاعلية والمحاكاة والدورات الإلكترونية، ويعد بيئة مستقلة وقوية هو برنامج:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q64" value="wrong" onclick="checkFeedback(this)"> أ) مايكروسوفت وورد</label></li>
+                    <li><label><input type="radio" name="q64" value="correct" onclick="checkFeedback(this)"> ب) Adobe Captivate</label></li>
+                    <li><label><input type="radio" name="q64" value="wrong" onclick="checkFeedback(this)"> ج) كامتازيا استوديو</label></li>
+                    <li><label><input type="radio" name="q64" value="wrong" onclick="checkFeedback(this)"> د) الرسام</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 65: يتميز برنامج (Articulate Storyline) بواجهة مألوفة تشبه الباوربوينت وإمكانيات عالية في تصميم التفاعل، وهو مناسب لـ:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q65" value="correct" onclick="checkFeedback(this)"> أ) المبتدئين والمحترفين في مجال التصميم التعليمي</label></li>
+                    <li><label><input type="radio" name="q65" value="wrong" onclick="checkFeedback(this)"> ب) المحترفين فقط دون المبتدئين</label></li>
+                    <li><label><input type="radio" name="q65" value="wrong" onclick="checkFeedback(this)"> ج) كتابة لغات البرمجة كـ دارت وفلوتر مباشرة</label></li>
+                    <li><label><input type="radio" name="q65" value="wrong" onclick="checkFeedback(this)"> د) تسجيل شاشة الحاسوب فقط دون تصميم شاشات</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 66: البرنامج الذي يعمل كإضافة مدمجة (Add-in) داخل برنامج مايكروسوفت باوربوينت لتحويل العروض إلى دروس تفاعلية هو:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q66" value="wrong" onclick="checkFeedback(this)"> أ) Lectora Inspire</label></li>
+                    <li><label><input type="radio" name="q66" value="wrong" onclick="checkFeedback(this)"> ب) CourseLab</label></li>
+                    <li><label><input type="radio" name="q66" value="wrong" onclick="checkFeedback(this)"> ج) Adapt Learning</label></li>
+                    <li><label><input type="radio" name="q66" value="correct" onclick="checkFeedback(this)"> د) iSpring Suite</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 67: أداة مجانية وقوية لإنشاء برمجيات تفاعلية دون أكواد وتنتج دروساً قابلة للتشغيل على الويب هي برنامج:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q67" value="correct" onclick="checkFeedback(this)"> أ) CourseLab</label></li>
+                    <li><label><input type="radio" name="q67" value="wrong" onclick="checkFeedback(this)"> ب) Adobe Captivate</label></li>
+                    <li><label><input type="radio" name="q67" value="wrong" onclick="checkFeedback(this)"> ج) Camtasia Studio</label></li>
+                    <li><label><input type="radio" name="q67" value="wrong" onclick="checkFeedback(this)"> د) Smart Builder</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 68: برنامج يتيح تصميم دورات احترافية متوافقة تماماً مع معايير التعلم الإلكتروني العالمية مثل معيار SCORM هو:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q68" value="wrong" onclick="checkFeedback(this)"> أ) Camtasia Studio</label></li>
+                    <li><label><input type="radio" name="q68" value="correct" onclick="checkFeedback(this)"> ب) Lectora Inspire</label></li>
+                    <li><label><input type="radio" name="q68" value="wrong" onclick="checkFeedback(this)"> ج) مايكروسوفت باوربوينت 365</label></li>
+                    <li><label><input type="radio" name="q68" value="wrong" onclick="checkFeedback(this)"> د) برنامج الرسام الرقمي</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 69: يستخدم برنامج Camtasia Studio بشكل أساسي لإنتاج دروس الشرح المصور عبر إمكانية:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q69" value="wrong" onclick="checkFeedback(this)"> أ) تحويل عروض الباوربوينت لدروس تفاعلية بملحق مدمج</label></li>
+                    <li><label><input type="radio" name="q69" value="correct" onclick="checkFeedback(this)"> ب) تسجيل شاشة الحاسوب وإضافة التعليقات الصوتية والتأثيرات</label></li>
+                    <li><label><input type="radio" name="q69" value="wrong" onclick="checkFeedback(this)"> ج) كتابة السيناريو التعليمي على الورق تلقائياً</label></li>
+                    <li><label><input type="radio" name="q69" value="wrong" onclick="checkFeedback(this)"> د) تصميم ألعاب تعليمية تعتمد على الذكاء الاصطناعي</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 70: أسلوب التصميم الذي يلزم جميع المتعلمين بالسير في نفس الخطوات المقررة بالترتيب نفسه دون أي تغيير أو مراعاة للفروق الفردية هو:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q70" value="correct" onclick="checkFeedback(this)"> أ) التصميم الخطي (Linear Design)</label></li>
+                    <li><label><input type="radio" name="q70" value="wrong" onclick="checkFeedback(this)"> ب) التصميم المتفرع</label></li>
+                    <li><label><input type="radio" name="q70" value="wrong" onclick="checkFeedback(this)"> ج) التفرع العشوائي</label></li>
+                    <li><label><input type="radio" name="q70" value="wrong" onclick="checkFeedback(this)"> د) التفرع الخلفي تلقائياً</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 71: من عيوب التصميم الخطي في البرمجيات التعليمية أنه:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q71" value="wrong" onclick="checkFeedback(this)"> أ) معقد جداً في تخطيطه وصعب التنفيذ</label></li>
+                    <li><label><input type="radio" name="q71" value="wrong" onclick="checkFeedback(this)"> ب) يعطي المتعلم تحكماً كاملاً يتجاوز حدود المعلم</label></li>
+                    <li><label><input type="radio" name="q71" value="correct" onclick="checkFeedback(this)"> ج) لا يتسم بالمرونة الكافية ولا يناسب الطلاب ذوي المستويات المختلفة</label></li>
+                    <li><label><input type="radio" name="q71" value="wrong" onclick="checkFeedback(this)"> د) يستهلك سعات تخزينية ضخمة جداً من الحاسب</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 72: يقصد بالتصميم المتفرع (Branching Design) في البرمجيات التعليمية قدرة البرنامج على:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q72" value="wrong" onclick="checkFeedback(this)"> أ) إلزام الطالب بمسار واحد مستقيم من البداية للنهاية</label></li>
+                    <li><label><input type="radio" name="q72" value="wrong" onclick="checkFeedback(this)"> ب) التوقف التام عن العمل عند حدوث أي خطأ من المستخدم</label></li>
+                    <li><label><input type="radio" name="q72" value="correct" onclick="checkFeedback(this)"> ج) التقدم للأمام أو الرجوع للخلف أو الذهاب لأي نقطة بناءً على استجابة الطالب</label></li>
+                    <li><label><input type="radio" name="q72" value="wrong" onclick="checkFeedback(this)"> د) عرض النصوص الطويلة والمجردة دون صور أو تفاعل</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 73: عندما ينتقل الطالب من موقعه الحالي في البرمجية إلى موقع تالٍ ومتقدم مشروطاً بتحقيق نسبة نجاح محددة، فإن هذا يسمى:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q73" value="wrong" onclick="checkFeedback(this)"> أ) تفرعاً خلفياً تلقائياً</label></li>
+                    <li><label><input type="radio" name="q73" value="wrong" onclick="checkFeedback(this)"> ب) تفرعاً عشوائياً حراً</label></li>
+                    <li><label><input type="radio" name="q73" value="wrong" onclick="checkFeedback(this)"> ج) تصميماً خطياً صارماً</label></li>
+                    <li><label><input type="radio" name="q73" value="correct" onclick="checkFeedback(this)"> د) تفرعاً أمامياً معتمداً على أداء المتعلم</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 74: ينتقل الطالب مباشرة إلى الاختبار البعدي من قائمة الاختيارات الرئيسية بناءً على رغبته، ويمثل هذا الإجراء تفرعاً:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q74" value="correct" onclick="checkFeedback(this)"> أ) أمامياً معتمداً على اختيارات المتعلم</label></li>
+                    <li><label><input type="radio" name="q74" value="wrong" onclick="checkFeedback(this)"> ب) خلفياً علاجياً</label></li>
+                    <li><label><input type="radio" name="q74" value="wrong" onclick="checkFeedback(this)"> ج) عشوائياً غير منظم</label></li>
+                    <li><label><input type="radio" name="q74" value="wrong" onclick="checkFeedback(this)"> د) سلوكياً إشراطياً محكماً</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 75: الانتقال العكسي عبر معلومات البرنامج للوصول إلى نقاط سابقة بهدف المراجعة عند فشل الطالب في الإجابة الصحيحة هو تفرع:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q75" value="wrong" onclick="checkFeedback(this)"> أ) أمامي مشروط</label></li>
+                    <li><label><input type="radio" name="q75" value="wrong" onclick="checkFeedback(this)"> ب) تفرعاً عشوائياً غير متسلسل</label></li>
+                    <li><label><input type="radio" name="q75" value="wrong" onclick="checkFeedback(this)"> ج) خطي ثابت</label></li>
+                    <li><label><input type="radio" name="q75" value="correct" onclick="checkFeedback(this)"> د) خلفي (Backward Branching)</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 76: يُستهدف التفرع العشوائي (Random Branching) كحالة خاصة في البرمجيات التعليمية عندما يكون:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q76" value="correct" onclick="checkFeedback(this)"> أ) الترتيب أو التسلسل المنطقي لعرض الخطوات غير مهم</label></li>
+                    <li><label><input type="radio" name="q76" value="wrong" onclick="checkFeedback(this)"> ب) الطالب متفوقاً جداً ويحتاج لتخطي المقرر بالكامل</label></li>
+                    <li><label><input type="radio" name="q76" value="wrong" onclick="checkFeedback(this)"> ج) البرنامج معتمداً بالكامل على النظرية السلوكية لسكنر</label></li>
+                    <li><label><input type="radio" name="q76" value="wrong" onclick="checkFeedback(this)"> د) المصمم راغباً في التحكم التام بمسار الدرس</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 77: تندرج معايير صياغة الأهداف بدقة، وصحة وحداثة المحتوى، وتنوع أنماط التغذية الراجعة، تحت محور المعايير:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q77" value="wrong" onclick="checkFeedback(this)"> أ) الفنية</label></li>
+                    <li><label><input type="radio" name="q77" value="wrong" onclick="checkFeedback(this)"> ب) الجمالية</label></li>
+                    <li><label><input type="radio" name="q77" value="correct" onclick="checkFeedback(this)"> ج) التعليمية ( التربوية)</label></li>
+                    <li><label><input type="radio" name="q77" value="wrong" onclick="checkFeedback(this)"> د) المادية للمكونات</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 78: وفقاً للمعايير الجمالية (معايير تصميم الشاشة)، يقصد بالاتزان (Balance):</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q78" value="wrong" onclick="checkFeedback(this)"> أ) وضع جميع عناصر الشاشة في الجانب الأيمن فقط</label></li>
+                    <li><label><input type="radio" name="q78" value="wrong" onclick="checkFeedback(this)"> ب) ثبات مكان أزرار التحكم في جميع الصفحات</label></li>
+                    <li><label><input type="radio" name="q78" value="wrong" onclick="checkFeedback(this)"> ج) استخدام ألوان صارخة جداً في الخلفية</label></li>
+                    <li><label><input type="radio" name="q78" value="correct" onclick="checkFeedback(this)"> د) الوزن البصري المعطى لكل عنصر وتوزيعه على الشاشة بشكل مريح للعين</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 79: يتحقق الثبات (Consistency) في تصميم واجهة شاشة البرمجية التعليمية من خلال:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q79" value="wrong" onclick="checkFeedback(this)"> أ) تغيير موضع أزرار التحكم من شاشة إلى أخرى لكسر الملل</label></li>
+                    <li><label><input type="radio" name="q79" value="correct" onclick="checkFeedback(this)"> ب) وضع التعليمات وأزرار التحكم والعنوان ورقم الصفحة في مكان ثابت ومستقر</label></li>
+                    <li><label><input type="radio" name="q79" value="wrong" onclick="checkFeedback(this)"> ج) استخدام خطوط وألوان مختلفة تماماً في كل مقطع تعليمي</label></li>
+                    <li><label><input type="radio" name="q79" value="wrong" onclick="checkFeedback(this)"> د) عرض عناصر الشاشة بشكل عشوائي دون ترتيب زمني أو مكاني</label></li>
+                </ul>
+            </div>
+
+            <div class="question-card" data-chapter="الفصل الرابع: إنتاج البرمجيات التعليمية">
+                <p class="question-text">السؤال 80: مبدأ تصميم الشاشة الذي يسعى لتوجيه انتباه الطالب للعنصر الأكثر أهمية (المعلومة الأساسية) وتأخير العناصر الثانوية هو مبدأ:</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="q80" value="wrong" onclick="checkFeedback(this)"> أ) البساطة</label></li>
+                    <li><label><input type="radio" name="q80" value="correct" onclick="checkFeedback(this)"> ب) التأكيد (Emphasis)</label></li>
+                    <li><label><input type="radio" name="q80" value="wrong" onclick="checkFeedback(this)"> ج) الاتزان الشكلي التام</label></li>
+                    <li><label><input type="radio" name="q80" value="wrong" onclick="checkFeedback(this)"> د) التقارب الإدراكي</label></li>
+                </ul>
+            </div>
+
+        </div>
+
+        <div class="controls">
+            <button type="button" class="btn btn-secondary" id="prevBtn" onclick="changeQuestion(-1)">⬅️ السابق</button>
+            <button type="button" class="btn btn-primary" id="nextBtn" onclick="changeQuestion(1)">التالي ➡️</button>
+            <button type="submit" class="btn btn-submit" id="submitBtn" onclick="submitQuiz(event)">عرض النتيجة وإرسال الإجابات 🚀</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    let currentIdx = 0;
+    let totalScoreValue = 0;
+    const cards = document.querySelectorAll('.question-card');
+    const totalQuestions = cards.length;
+    const navigatorSelect = document.getElementById('questionNavigator');
+    
+    // مصفوفة لحفظ حالة الأسئلة التي تمت الإجابة عليها لمنع تكرار النقاط
+    const answeredQuestions = new Array(totalQuestions).fill(false);
+
+    // توليد الأرقام من 1 لـ 80 مجردة في شريط الإبحار
+    function setupNavigator() {
+        navigatorSelect.innerHTML = '';
+        for (let index = 0; index < totalQuestions; index++) {
+            const opt = document.createElement('option');
+            opt.value = index;
+            opt.textContent = `${index + 1}`;
+            navigatorSelect.appendChild(opt);
+        }
+        updateUI();
+    }
+
+    // نظام التقييم الفوري والتصحيح بمجرد الضغط
+    function checkFeedback(radioInput) {
+        const parentUl = radioInput.closest('.options-list');
+        
+        // إذا كان السؤال تم حله من قبل، لا تفعل شيء
+        if (parentUl.classList.contains('locked')) return;
+
+        const allLabels = parentUl.querySelectorAll('label');
+        
+        allLabels.forEach(label => {
+            const input = label.querySelector('input[type="radio"]');
+            if (input.value === 'correct') {
+                label.classList.add('correct-answer'); // تلوين الإجابة الصح بالأخضر دائماً
+            }
+        });
+
+        // إذا كانت إجابة الطالب غلط، لونها بالأحمر
+        if (radioInput.value === 'wrong') {
+            radioInput.closest('label').classList.add('wrong-answer');
+        } else if (radioInput.value === 'correct' && !answeredQuestions[currentIdx]) {
+            // إضافة درجتين لكل إجابة صحيحة
+            totalScoreValue += 2;
+            answeredQuestions[currentIdx] = true;
+            document.getElementById('liveScoreDisplay').textContent = `الدرجة الحالية: ${totalScoreValue} من ${totalQuestions * 2}`;
+        }
+
+        // قفل السؤال الحالي لمنع تغيير الإجابة والتحايل على الدرجات
+        parentUl.classList.add('locked');
+    }
+
+    function updateUI() {
+        cards.forEach((card, idx) => {
+            card.classList.toggle('active', idx === currentIdx);
+        });
+
+        document.getElementById('questionCounter').textContent = `السؤال: ${currentIdx + 1} / ${totalQuestions}`;
+        navigatorSelect.value = currentIdx;
+
+        const currentCard = cards[currentIdx];
+        let badge = currentCard.querySelector('.chapter-badge');
+        if (!badge) {
+            badge = document.createElement('div');
+            badge.className = 'chapter-badge';
+            badge.textContent = currentCard.getAttribute('data-chapter');
+            currentCard.insertBefore(badge, currentCard.firstChild);
+        }
+
+        document.getElementById('prevBtn').style.visibility = currentIdx === 0 ? 'hidden' : 'visible';
+        
+        if (currentIdx === totalQuestions - 1) {
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('submitBtn').style.display = 'flex';
+        } else {
+            document.getElementById('nextBtn').style.display = 'flex';
+            document.getElementById('submitBtn').style.display = 'none';
+        }
+    }
+
+    function changeQuestion(step) {
+        if (currentIdx + step >= 0 && currentIdx + step < totalQuestions) {
+            currentIdx += step;
+            updateUI();
+        }
+    }
+
+    function navigateToQuestion(index) {
+        currentIdx = parseInt(index);
+        updateUI();
+    }
+
+    function submitQuiz(event) {
+        const studentName = document.getElementById('studentName').value.trim();
+        if (!studentName) {
+            alert('من فضلك اكتب اسمك ثلاثي في الحقل المخصص بالأعلى أولاً قبل إرسال النتيجة!');
+            document.getElementById('studentInfoGroup').scrollIntoView({ behavior: 'smooth' });
+            event.preventDefault();
+            return;
+        }
+
+        event.preventDefault(); 
+
+        // حفظ القيمة النهائية لإرسالها للحساب
+        document.getElementById('finalScore').value = `${totalScoreValue} من ${totalQuestions * 2}`;
+
+        alert(`تم إنهاء الإختبار بنجاح!\nدرجتك النهائية هي: ${totalScoreValue} من ${totalQuestions * 2}.\nاضغط موافق لتأكيد الإرسال فورا.`);
+        document.getElementById('quizForm').submit();
+    }
+
+    window.onload = setupNavigator;
+</script>
+
+</body>
+</html>
